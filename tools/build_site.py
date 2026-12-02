@@ -10,6 +10,22 @@ import sys, os, re, json, base64, hashlib, html
 
 app, out = sys.argv[1], sys.argv[2]
 src = open(app, encoding='utf-8').read()
+if 'id="pub"' not in src[:2000000] or not src.lstrip().startswith('<'):
+    # risultato salvato di un tool (JSON): cerca la stringa con la pagina
+    def find(o):
+        if isinstance(o, str):
+            if 'id="pub"' in o: return o
+            if o.lstrip()[:1] in '[{':
+                try: return find(json.loads(o))
+                except Exception: return None
+        elif isinstance(o, dict): o = list(o.values())
+        if isinstance(o, list):
+            for x in o:
+                r = find(x)
+                if r: return r
+    try: src = find(json.loads(src)) or src
+    except Exception: pass
+    i = src.find('<!DOCTYPE'); src = src[i:] if i > 0 else src
 part = lambda i: re.search(r'<(?:script|style) id="%s"[^>]*>(.*?)</(?:script|style)>' % i, src, re.S).group(1)
 pub = json.loads(part('pub')) or {}
 assets = json.loads(part('assets'))
