@@ -85,7 +85,7 @@ js = open(os.path.join(os.path.dirname(__file__), 'site.js'), encoding='utf-8').
 quando = ''
 if pub.get('at'):
     import datetime
-    quando = datetime.datetime.fromtimestamp(pub['at'] / 1000).strftime('%d/%m/%Y')
+    quando = datetime.datetime.fromtimestamp(pub['at'] / 1000, __import__('zoneinfo').ZoneInfo('Europe/Rome')).strftime('%d/%m/%Y')
 desc = f"Carta dei vini di Camerino – Ristorante · Cinema · Opera, Barletta. {len(items)} etichette, schede di degustazione per ogni vino."
 page = f"""<!DOCTYPE html>
 <html lang="it">
